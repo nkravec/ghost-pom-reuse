@@ -38,10 +38,10 @@ const Tags: React.FC = () => {
                             <PageHeader.ActionGroup>
                                 <ToggleGroup data-testid="tags-header-tabs" size='button' type="single" value={type}>
                                     <ToggleGroupItem aria-label="Public tags" value="public" asChild>
-                                        <Link to="/tags">Public tags</Link>
+                                        <Link title="Show tags that are visible to your readers" to="/tags">Public tags</Link>
                                     </ToggleGroupItem>
                                     <ToggleGroupItem aria-label="Internal tags" value="internal" asChild>
-                                        <Link to="/tags?type=internal">Internal tags</Link>
+                                        <Link title="Show internal tags, which are hidden from your readers" to="/tags?type=internal">Internal tags</Link>
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                                 <PageHeader.ActionGroup.MobileMenu>
@@ -68,7 +68,7 @@ const Tags: React.FC = () => {
                             </PageHeader.ActionGroup>
                             <PageHeader.ActionGroup>
                                 <Button asChild>
-                                    <a className="font-bold" href="#/tags/new">
+                                    <a className="font-bold" href="#/tags/new" title="Add a new tag">
                                         <LucideIcon.Plus className='size-4' />
                                         <span className='hidden sm:inline'>New tag</span>
                                     </a>
