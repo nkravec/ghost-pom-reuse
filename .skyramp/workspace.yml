@@ -1,0 +1,36 @@
+# Skyramp Workspace Configuration
+workspace:
+  repoName: sxarsky/ghost-pom-reuse
+  repoUrl: https://github.com/sxarsky/ghost-pom-reuse
+metadata:
+  schemaVersion: v1
+  # Matches @skyramp/skyramp 1.3.36, the version bundled by MCP v0.3.2-rc.pom-3.
+  executorVersion: v1.3.36
+  createdAt: "2026-07-24T00:00:00.000Z"
+  updatedAt: "2026-07-24T00:00:00.000Z"
+services:
+  - serviceName: ghost-core-backend
+    language: javascript
+    framework: playwright
+    testDirectory: e2e/tests
+    api:
+      authType: bearer
+      authHeader: Authorization
+      authScheme: Ghost
+      baseUrl: http://localhost:2368
+    runtimeDetails:
+      serverStartCommand: docker compose -f compose.dev.yaml up -d --build
+      runtime: docker
+      dockerNetwork: ghost_dev
+  - serviceName: ghost-admin-frontend
+    language: typescript
+    framework: playwright
+    testDirectory: e2e/tests
+    api:
+      authType: session
+      authHeader: Cookie
+      baseUrl: http://localhost:2368/ghost
+    runtimeDetails:
+      serverStartCommand: docker compose -f compose.dev.yaml up -d --build
+      runtime: docker
+      dockerNetwork: ghost_dev
