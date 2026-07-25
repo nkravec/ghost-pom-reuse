@@ -238,6 +238,7 @@ const Access: React.FC<{ keywords: string[] }> = ({keywords}) => {
                                         data-testid='regenerate-access-code'
                                         disabled={isRegenerating}
                                         size='icon-xs'
+                                        title='Regenerate access code'
                                         onClick={handleRegenerateAccessCode}
                                     >
                                         <RefreshCw aria-hidden={true} />
