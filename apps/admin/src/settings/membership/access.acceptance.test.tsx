@@ -98,7 +98,9 @@ describe("Access settings", () => {
 
         const accessCode = settingsScreen.access().getByTestId("site-access-code");
         await expect.element(accessCode).toHaveValue("fake-123");
-        await settingsScreen.access().getByTestId("regenerate-access-code").click();
+        const regenerateButton = settingsScreen.access().getByTestId("regenerate-access-code");
+        await expect.element(regenerateButton).toHaveAttribute("title", "Regenerate access code");
+        await regenerateButton.click();
 
         await expect.element(accessCode).toHaveValue("fake-456");
         expect(regenerateApi.requests).toHaveLength(1);
