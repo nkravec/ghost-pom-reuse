@@ -12,11 +12,14 @@ concurrency:
 
 jobs:
   testbot:
-    # Only run for pull_request events or issue_comment on PRs mentioning @skyramp-testbot
+    # Human PR events, or @skyramp-testbot comments on a PR. The actor guard on the
+    # pull_request path skips bot-triggered events (its own side-PRs, and synchronize
+    # from its own commits) BEFORE the expensive Ghost image build.
     if: >-
-      github.event_name == 'pull_request' ||
+      (github.event_name == 'pull_request' && github.actor != 'skyramp-testbot[bot]') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@skyramp-testbot') && github.event.comment.user.login != 'skyramp-testbot[bot]')
     runs-on: 'ubuntu-latest'
+    timeout-minutes: 120
     permissions:
       contents: write
       pull-requests: write
@@ -54,11 +57,11 @@ jobs:
           node-version: 22.23.1
           cache: pnpm
 
-      - uses: skyramp/testbot@787ec1458c9fabc57081614ae8301ba10fc74d4c # v0.11.1
+      - uses: skyramp/testbot@0fa71719e66159ba7a3186cdcc5bcc671a2e0b03 # v0.11.2
         with:
           skyrampLicenseFile: ${{ secrets.SKYRAMP_LICENSE_FILE }}
-          skyrampMcpVersion: 'v0.3.2-rc.pom-3'
-          # Pinned to the @skyramp/skyramp build that MCP v0.3.2-rc.pom-3
+          skyrampMcpVersion: '0.3.2-rc.pom-4'
+          # Pinned to the @skyramp/skyramp build that MCP 0.3.2-rc.pom-4
           # bundles, so executor and MCP stay in lockstep for the POM
           # code-reuse experiment.
           skyrampExecutorVersion: 'v1.3.36'

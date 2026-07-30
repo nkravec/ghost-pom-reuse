@@ -1,10 +1,10 @@
 # Skyramp Workspace Configuration
 workspace:
-  repoName: sxarsky/ghost-pom-reuse
-  repoUrl: https://github.com/sxarsky/ghost-pom-reuse
+  repoName: nkravec/ghost-pom-reuse
+  repoUrl: https://github.com/nkravec/ghost-pom-reuse
 metadata:
   schemaVersion: v1
-  # Matches @skyramp/skyramp 1.3.36, the version bundled by MCP v0.3.2-rc.pom-3.
+  # Matches @skyramp/skyramp 1.3.36, the version bundled by MCP 0.3.2-rc.pom-4 (unchanged).
   executorVersion: v1.3.36
   createdAt: "2026-07-24T00:00:00.000Z"
   updatedAt: "2026-07-24T00:00:00.000Z"
