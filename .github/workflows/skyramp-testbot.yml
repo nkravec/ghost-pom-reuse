@@ -12,14 +12,11 @@ concurrency:
 
 jobs:
   testbot:
-    # Human PR events, or @skyramp-testbot comments on a PR. The actor guard on the
-    # pull_request path skips bot-triggered events (its own side-PRs, and synchronize
-    # from its own commits) BEFORE the expensive Ghost image build.
+    # Only run for pull_request events or issue_comment on PRs mentioning @skyramp-testbot
     if: >-
-      (github.event_name == 'pull_request' && github.actor != 'skyramp-testbot[bot]') ||
+      github.event_name == 'pull_request' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@skyramp-testbot') && github.event.comment.user.login != 'skyramp-testbot[bot]')
     runs-on: 'ubuntu-latest'
-    timeout-minutes: 120
     permissions:
       contents: write
       pull-requests: write
@@ -39,18 +36,16 @@ jobs:
           token: ${{ steps.skyramp-testbot-app-token.outputs.token }}
           persist-credentials: false
 
-      # --- SUT tooling pre-steps (Pattern B: GHA-specific setup, service
-      # start itself is a single targetSetupCommand below) ---
       - name: Setup Docker Registry Mirrors
         uses: ./.github/actions/setup-docker-registry-mirrors
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4
+        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c
 
-      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271
 
       - name: Set up Node
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         env:
           FORCE_COLOR: 0
         with:
@@ -60,30 +55,17 @@ jobs:
       - uses: skyramp/testbot@0fa71719e66159ba7a3186cdcc5bcc671a2e0b03 # v0.11.2
         with:
           skyrampLicenseFile: ${{ secrets.SKYRAMP_LICENSE_FILE }}
-          skyrampMcpVersion: '0.3.2-rc.pom-4'
-          # Pinned to the @skyramp/skyramp build that MCP 0.3.2-rc.pom-4
-          # bundles, so executor and MCP stay in lockstep for the POM
-          # code-reuse experiment.
-          skyrampExecutorVersion: 'v1.3.36'
           anthropicApiKey: ${{ secrets.SKYRAMP_TESTBOT_API_KEY }}
           githubToken: ${{ steps.skyramp-testbot-app-token.outputs.token }}
           githubAppId: ${{ secrets.SKYRAMP_TESTBOT_APP_ID }}
           githubAppPrivateKey: ${{ secrets.SKYRAMP_TESTBOT_APP_PRIVATE_KEY }}
-          sutSetupMode: 'none'
-          sutSourceWorkflowFile: '.github/workflows/ci.yml'
-          # SUT: builds the production "full" image (server + Admin) plus the
-          # PR-built public app bundles from PR source, then runs Ghost as a
-          # single self-contained sqlite-backed container. Mirrors the same
-          # image layering CI uses for its own browser E2E lane
-          # (job_docker + job_e2e_tests in ci.yml) without the sharded
-          # per-test-isolation machinery that lane needs for parallel CI runs.
+          skyrampMcpVersion: '0.3.2-rc.pom-4'
+          skyrampExecutorVersion: 'v1.3.36'
+          githubAppId: '${{ secrets.SKYRAMP_TESTBOT_APP_ID }}'
+          githubAppPrivateKey: '${{ secrets.SKYRAMP_TESTBOT_APP_PRIVATE_KEY }}'
           targetSetupCommand: 'bash .skyramp/sut/setup.sh'
-          targetReadyCheckCommand: >-
-            curl -sf http://localhost:2368/ghost/api/admin/site/ >/dev/null &&
-            curl -sf http://localhost:2368/ghost/ >/dev/null &&
-            curl -sf http://localhost:2368/ >/dev/null
+          targetReadyCheckCommand: 'curl -sf http://localhost:2368/ghost/api/admin/site/ >/dev/null && curl -sf http://localhost:2368/ghost/ >/dev/null && curl -sf http://localhost:2368/ >/dev/null'
           targetReadyCheckDiagnosticsCommand: 'bash .skyramp/sut/diagnostics.sh'
           targetReadyCheckTimeout: '2400'
           targetTeardownCommand: 'bash .skyramp/sut/teardown.sh'
           authTokenCommand: 'bash .skyramp/sut/get-auth-token.sh'
-          uiCredentials: 'testbot-admin@ghost.org:test@123@test'
